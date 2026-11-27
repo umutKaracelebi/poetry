@@ -196,7 +196,7 @@ class Authenticator:
             self._cache_control.delete(key=url)
 
     def authenticated_url(self, url: str) -> str:
-        parsed = urllib.parse.urlparse(url)
+        parsed = urllib.parse.urlsplit(url)
         credential = self.get_credentials_for_url(url)
 
         if credential.username is not None and credential.password is not None:
@@ -204,9 +204,9 @@ class Authenticator:
             password = urllib.parse.quote(credential.password, safe="")
             # The netloc of a url that already contains credentials includes
             # them, so strip any userinfo before adding the credentials back.
-            netloc = parsed.netloc.rsplit("@", 1)[-1]
+            netloc = f"{username}:{password}@{parsed.netloc.rsplit('@', 1)[-1]}"
 
-            return f"{parsed.scheme}://{username}:{password}@{netloc}{parsed.path}"
+            return urllib.parse.urlunsplit(parsed._replace(netloc=netloc))
 
         return url
 

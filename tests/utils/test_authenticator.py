@@ -92,6 +92,19 @@ def test_authenticated_url_adds_configured_credentials(mock_config: Config) -> N
     )
 
 
+def test_authenticated_url_preserves_query_and_fragment(mock_config: Config) -> None:
+    authenticator = Authenticator(mock_config, NullIO())
+
+    assert (
+        authenticator.authenticated_url("https://foo.bar/simple/?token=abc#frag")
+        == "https://bar:baz@foo.bar/simple/?token=abc#frag"
+    )
+    assert (
+        authenticator.authenticated_url("https://foo001:bar002@foo.bar/simple/?a=b")
+        == "https://foo001:bar002@foo.bar/simple/?a=b"
+    )
+
+
 def test_authenticator_uses_credentials_from_config_if_not_provided(
     mock_config: Config, mock_remote: None, http: responses.RequestsMock
 ) -> None:
